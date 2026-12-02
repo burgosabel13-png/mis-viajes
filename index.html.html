@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis viajes</title>
+<style>
+:root{--bg:#ecebe6;--paper:#fffefa;--ink:#1b2230;--mute:#6a7080;--line:#d9d6cb;--acc:#f2b705;--accink:#1b2230;--field:#f7f5ee;--f:#3b6fd4;--c:#2f9e6f;--t:#f2b705;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171e;--paper:#1d222c;--ink:#eceae2;--mute:#9aa0ae;--line:#343b49;--field:#262c38;--f:#6b94ee;--c:#4cc08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171e;--paper:#1d222c;--ink:#eceae2;--mute:#9aa0ae;--line:#343b49;--field:#262c38;--f:#6b94ee;--c:#4cc08f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0 14px;border-bottom:4px solid var(--acc)}
+h1{font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+section{padding:16px 0;border-bottom:1px solid var(--line)}
+h2{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px;color:var(--mute)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:42px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.seg button{min-height:46px;border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+.seg [data-t=F][aria-pressed=true]{background:var(--f);border-color:var(--f);color:#fff}
+.seg [data-t=C][aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.seg [data-t=T][aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--accink)}
+.pri{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:6px;background:var(--acc);color:var(--accink);font:inherit;font-weight:700;cursor:pointer}
+.sec{min-height:46px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:6px;font:inherit;font-weight:600;cursor:pointer;flex:1}
+.lnk{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;cursor:pointer;min-height:40px;padding:0 8px}
+#msg,#ccap{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:600}
+.nav{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.nav>button:not(.lnk){width:44px;min-height:42px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;cursor:pointer}
+.card{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:6px;padding:12px;margin-bottom:12px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch span{font-weight:600}.ch b{font-size:26px}
+.card ul{list-style:none;margin:8px 0 4px;padding:0}
+.card li{display:flex;align-items:center;gap:8px;padding:3px 0}
+.card li em{margin-left:auto;font-style:normal;font-weight:600}
+.card small,.tr small{color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.F{background:var(--f)}.C{background:var(--c)}.T{background:var(--t)}
+.chart{display:flex;gap:4px;align-items:flex-end}
+.col{flex:1;text-align:center;cursor:pointer}
+.bar{height:110px;display:flex;flex-direction:column-reverse;background:var(--field);border-radius:3px;overflow:hidden}
+.s{display:block}.col small{color:var(--mute);font-size:12px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:5px}
+.tr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:8px}
+.tr small{display:block}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:8px;color:#fff}
+.tag.T{color:var(--accink)}
+.empty,.note{color:var(--mute);font-size:14px}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#dlg .box{background:var(--paper);border-radius:8px;padding:18px;max-width:420px;width:100%}
+#dlg p{margin:0 0 14px;font-weight:600}
+#dlg .btns{display:flex;gap:10px}
+#dlg .btns .pri{margin:0;flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Mis viajes</h1><button class="lnk" id="exp" type="button">Exportar CSV</button></header>
+
+<section>
+  <h2>Apuntar viaje</h2>
+  <div class="row">
+    <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+    <div><label for="imp">Importe (€)</label><input id="imp" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="seg" role="group" aria-label="Tipo de servicio">
+    <button type="button" data-t="F">Facturado</button>
+    <button type="button" data-t="C">Contado</button>
+    <button type="button" data-t="T">Tarjeta</button>
+  </div>
+  <label for="nota">Nota (opcional)</label>
+  <input id="nota" placeholder="Cliente, destino…" autocomplete="off">
+  <button class="pri" id="add" type="button">Añadir viaje</button>
+  <p id="msg" role="status"></p>
+</section>
+
+<section>
+  <h2>Resumen</h2>
+  <div class="nav">
+    <button id="prev" type="button" aria-label="Día anterior">◀</button>
+    <input id="ver" type="date" aria-label="Fecha de consulta">
+    <button id="next" type="button" aria-label="Día siguiente">▶</button>
+    <button id="hoy" class="lnk" type="button">Hoy</button>
+  </div>
+  <div id="cards"></div>
+</section>
+
+<section>
+  <h2 id="ctit">Por meses</h2>
+  <div class="chart" id="chart"></div>
+  <p id="ccap">Toca un mes para ver su total.</p>
+  <div class="leg"><span><i class="dot F"></i>Facturado</span><span><i class="dot C"></i>Contado</span><span><i class="dot T"></i>Tarjeta</span></div>
+</section>
+
+<section>
+  <h2 id="ltit">Viajes del día</h2>
+  <div id="list"></div>
+  <p class="note">Los viajes se guardan en este navegador. Exporta el CSV de vez en cuando como copia de seguridad.</p>
+</section>
+</div>
+
+<div id="dlg" hidden role="dialog" aria-modal="true"><div class="box"><p id="dtxt"></p><div class="btns"><button type="button" class="sec" id="dno">Cancelar</button><button type="button" class="pri" id="dyes">Sí</button></div></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var NM={F:'Facturado',C:'Contado',T:'Tarjeta'},KEY='viajes_v1',trips=[],tipo='C',dl=null,askCb=null;
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function p2(n){return n<10?'0'+n:''+n}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function parse(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function eur(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'[]');trips=Array.isArray(x)?x:[]}catch(e){trips=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(trips));return true}catch(e){return false}}
+function say(t){$('msg').textContent=t}
+function agg(pre){var r={F:0,C:0,T:0,n:0};trips.forEach(function(x){if(x.d.indexOf(pre)===0){r[x.t]+=x.a;r.n++}});return r}
+function card(title,pre){
+  var r=agg(pre),tot=r.F+r.C+r.T;
+  return '<div class="card"><div class="ch"><span>'+title+'</span><b>'+eur(tot)+'</b></div><ul>'+
+    ['F','C','T'].map(function(k){return '<li><i class="dot '+k+'"></i>'+NM[k]+'<em>'+eur(r[k])+'</em></li>'}).join('')+
+    '</ul><small>'+r.n+(r.n===1?' viaje':' viajes')+'</small></div>';
+}
+function chart(y){
+  var mt=[],mx=0,i;
+  for(i=1;i<=12;i++){var r=agg(y+'-'+p2(i));r.t=r.F+r.C+r.T;mt.push(r);if(r.t>mx)mx=r.t}
+  $('ctit').textContent='Año '+y+' por meses';
+  $('chart').innerHTML=mt.map(function(r,k){
+    var seg=['F','C','T'].map(function(c){return r[c]>0?'<span class="s '+c+'" style="height:'+(r[c]/mx*100)+'%"></span>':''}).join('');
+    var tip=MES[k]+': '+eur(r.t)+' (Facturado '+eur(r.F)+', Contado '+eur(r.C)+', Tarjeta '+eur(r.T)+')';
+    return '<div class="col" title="'+tip+'"><div class="bar">'+seg+'</div><small>'+'EFMAMJJASOND'[k]+'</small></div>';
+  }).join('');
+  $('ccap').textContent='Toca un mes para ver su total.';
+}
+function list(d){
+  var L=trips.filter(function(x){return x.d===d}).sort(function(a,b){return b.id-a.id}),box=$('list');
+  box.textContent='';
+  $('ltit').textContent='Viajes del '+parse(d).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  if(!L.length){var p=document.createElement('p');p.className='empty';p.textContent='No hay viajes apuntados este día.';box.appendChild(p);return}
+  L.forEach(function(x){
+    var r=document.createElement('div');r.className='tr';
+    var l=document.createElement('div'),b=document.createElement('strong'),s=document.createElement('span');
+    b.textContent=eur(x.a);s.className='tag '+x.t;s.textContent=NM[x.t];
+    l.appendChild(b);l.appendChild(s);
+    if(x.n){var n=document.createElement('small');n.textContent=x.n;l.appendChild(n)}
+    r.appendChild(l);
+    var bt=document.createElement('button');bt.type='button';bt.className='lnk';bt.textContent='Borrar';bt.dataset.id=x.id;
+    r.appendChild(bt);box.appendChild(r);
+  });
+}
+function render(){
+  var d=$('ver').value||iso(new Date()),D=parse(d),y=d.slice(0,4),m=d.slice(0,7);
+  var dia=d===iso(new Date())?'hoy':D.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  var mes=D.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  $('cards').innerHTML=card('Día · '+dia,d)+card('Mes · '+mes,m)+card('Año · '+y,y);
+  chart(y);list(d);
+}
+function sync(){document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.t===tipo))})}
+function go(n){var D=parse($('ver').value||iso(new Date()));D.setDate(D.getDate()+n);$('ver').value=iso(D);render()}
+function ask(txt,yes,cb){$('dtxt').textContent=txt;$('dyes').textContent=yes;askCb=cb;$('dlg').hidden=false;$('dno').focus()}
+function csv(){
+  var L=['Fecha;Tipo;Importe;Nota'];
+  trips.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}).forEach(function(x){
+    L.push([x.d,NM[x.t],x.a.toFixed(2).replace('.',','),'"'+String(x.n||'').split('"').join('""')+'"'].join(';'));
+  });
+  return String.fromCharCode(65279)+L.join(String.fromCharCode(13,10));
+}
+
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){tipo=b.dataset.t;sync()}});
+$('add').onclick=function(){
+  var a=num($('imp').value);
+  if(!(a>0)){say('Escribe un importe mayor que 0.');return}
+  var d=$('fecha').value||iso(new Date());
+  trips.push({id:Date.now(),d:d,t:tipo,a:Math.round(a*100)/100,n:$('nota').value.trim()});
+  if(!save()){trips.pop();say('No se pudo guardar en este navegador.');return}
+  $('imp').value='';$('nota').value='';$('ver').value=d;render();
+  say('Guardado: '+NM[tipo]+' '+eur(a)+'.');
+};
+$('prev').onclick=function(){go(-1)};
+$('next').onclick=function(){go(1)};
+$('hoy').onclick=function(){$('ver').value=iso(new Date());render()};
+$('ver').onchange=render;
+$('chart').onclick=function(e){var c=e.target.closest('.col');if(c)$('ccap').textContent=c.title};
+$('list').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var id=+b.dataset.id,x=trips.find(function(t){return t.id===id});if(!x)return;
+  ask('¿Estás seguro de que quieres borrar este viaje de '+eur(x.a)+' ('+NM[x.t]+')? No se puede deshacer.','Sí, borrar',function(){
+    trips=trips.filter(function(t){return t.id!==id});save();render();say('Viaje borrado.');
+  });
+};
+$('dno').onclick=function(){$('dlg').hidden=true;askCb=null};
+$('dyes').onclick=function(){var f=askCb;$('dlg').hidden=true;askCb=null;if(f)f()};
+$('exp').onclick=function(){
+  if(!trips.length){say('Todavía no hay viajes que exportar.');return}
+  var name='viajes-'+iso(new Date())+'.csv';
+  if(dl){Promise.resolve(dl.save({filename:name,data:csv()})).then(function(){say('Archivo guardado: '+name)},function(e){if(!e||e.code!=='declined')say('No se pudo descargar el archivo.')})}
+  else{try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();say('Archivo descargado: '+name)}catch(e){say('No se pudo descargar el archivo.')}}
+};
+try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){dl=d},function(){})}catch(e){}
+
+load();
+$('fecha').value=$('ver').value=iso(new Date());
+sync();render();
+})();
+</script>
+</body>
+</html>
