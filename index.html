@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis viajes</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Mis viajes">
 <style>
 :root{--bg:#ecebe6;--paper:#fffefa;--ink:#1b2230;--mute:#6a7080;--line:#d9d6cb;--acc:#f2b705;--accink:#1b2230;--field:#f7f5ee;--f:#3b6fd4;--c:#2f9e6f;--t:#f2b705;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -19,8 +22,8 @@ h1{font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
 section{padding:16px 0;border-bottom:1px solid var(--line)}
 h2{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px;color:var(--mute)}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
-input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:42px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .seg button{min-height:46px;border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
@@ -45,7 +48,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 .chart{display:flex;gap:4px;align-items:flex-end}
 .col{flex:1;text-align:center;cursor:pointer}
 .bar{height:110px;display:flex;flex-direction:column-reverse;background:var(--field);border-radius:3px;overflow:hidden}
-.s{display:block}.col small{color:var(--mute);font-size:12px}
+.s{display:block}.col small{color:var(--mute);font-size:11px}.col.sel .bar{outline:3px solid var(--ink);outline-offset:1px}.col.sel small{color:var(--ink);font-weight:700}#mpanel{margin-top:14px}details{margin-top:6px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--mute)}
 .leg span{display:flex;align-items:center;gap:5px}
 .tr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:8px}
@@ -94,9 +97,12 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
 
 <section>
   <h2 id="ctit">Por meses</h2>
+  <div class="row"><div><label for="selm">Mes</label><select id="selm"></select></div><div><label for="sely">Año</label><select id="sely"></select></div></div>
   <div class="chart" id="chart"></div>
-  <p id="ccap">Toca un mes para ver su total.</p>
+  
   <div class="leg"><span><i class="dot F"></i>Facturado</span><span><i class="dot C"></i>Contado</span><span><i class="dot T"></i>Tarjeta</span></div>
+  <div id="mpanel"></div>
+  <details><summary>Ver todos los meses del año (importes en €)</summary><div class="tbl" id="tbl"></div></details>
 </section>
 
 <section>
@@ -128,16 +134,16 @@ function card(title,pre){
     ['F','C','T'].map(function(k){return '<li><i class="dot '+k+'"></i>'+NM[k]+'<em>'+eur(r[k])+'</em></li>'}).join('')+
     '</ul><small>'+r.n+(r.n===1?' viaje':' viajes')+'</small></div>';
 }
-function chart(y){
+function chart(y,cm){
   var mt=[],mx=0,i;
   for(i=1;i<=12;i++){var r=agg(y+'-'+p2(i));r.t=r.F+r.C+r.T;mt.push(r);if(r.t>mx)mx=r.t}
-  $('ctit').textContent='Año '+y+' por meses';
+  $('ctit').textContent='Resumen por meses · '+y;
   $('chart').innerHTML=mt.map(function(r,k){
     var seg=['F','C','T'].map(function(c){return r[c]>0?'<span class="s '+c+'" style="height:'+(r[c]/mx*100)+'%"></span>':''}).join('');
     var tip=MES[k]+': '+eur(r.t)+' (Facturado '+eur(r.F)+', Contado '+eur(r.C)+', Tarjeta '+eur(r.T)+')';
-    return '<div class="col" title="'+tip+'"><div class="bar">'+seg+'</div><small>'+'EFMAMJJASOND'[k]+'</small></div>';
+    return '<div class="col'+(k+1===cm?' sel':'')+'" data-m="'+(k+1)+'" title="'+tip+'"><div class="bar">'+seg+'</div><small>'+MES[k]+'</small></div>';
   }).join('');
-  $('ccap').textContent='Toca un mes para ver su total.';
+  
 }
 function list(d){
   var L=trips.filter(function(x){return x.d===d}).sort(function(a,b){return b.id-a.id}),box=$('list');
@@ -160,7 +166,29 @@ function render(){
   var dia=d===iso(new Date())?'hoy':D.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   var mes=D.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
   $('cards').innerHTML=card('Día · '+dia,d)+card('Mes · '+mes,m)+card('Año · '+y,y);
-  chart(y);list(d);
+  chart(y,+d.slice(5,7));fillSel(d);mpanel(d);table(y);list(d);
+}
+var MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function n2(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fillSel(d){
+  var y=+d.slice(0,4),m=+d.slice(5,7),ys={},sm=$('selm'),sy=$('sely');
+  ys[y]=1;ys[new Date().getFullYear()]=1;trips.forEach(function(x){ys[+x.d.slice(0,4)]=1});
+  if(!sm.options.length){MESL.forEach(function(n,i){var o=document.createElement('option');o.value=i+1;o.textContent=n.charAt(0).toUpperCase()+n.slice(1);sm.appendChild(o)})}
+  sy.textContent='';
+  Object.keys(ys).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;sy.appendChild(o)});
+  sm.value=m;sy.value=y;
+}
+function setMonth(m,y){
+  var d=$('ver').value||iso(new Date()),cd=+d.slice(8,10);y=y||+d.slice(0,4);
+  $('ver').value=y+'-'+p2(m)+'-'+p2(Math.min(cd,new Date(y,m,0).getDate()));render();
+}
+function mpanel(d){$('mpanel').innerHTML=card('Detalle · '+MESL[+d.slice(5,7)-1]+' '+d.slice(0,4),d.slice(0,7))}
+function table(y){
+  var T={F:0,C:0,T:0},rows='<table><thead><tr><th>Mes</th><th>Fact.</th><th>Cont.</th><th>Tarj.</th><th>Total</th></tr></thead><tbody>';
+  for(var i=1;i<=12;i++){var r=agg(y+'-'+p2(i));T.F+=r.F;T.C+=r.C;T.T+=r.T;
+    rows+='<tr><td>'+MES[i-1]+'</td><td>'+n2(r.F)+'</td><td>'+n2(r.C)+'</td><td>'+n2(r.T)+'</td><td><b>'+n2(r.F+r.C+r.T)+'</b></td></tr>'}
+  rows+='</tbody><tfoot><tr><td>Año</td><td>'+n2(T.F)+'</td><td>'+n2(T.C)+'</td><td>'+n2(T.T)+'</td><td>'+n2(T.F+T.C+T.T)+'</td></tr></tfoot></table>';
+  $('tbl').innerHTML=rows;
 }
 function sync(){document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.t===tipo))})}
 function go(n){var D=parse($('ver').value||iso(new Date()));D.setDate(D.getDate()+n);$('ver').value=iso(D);render()}
@@ -187,7 +215,9 @@ $('prev').onclick=function(){go(-1)};
 $('next').onclick=function(){go(1)};
 $('hoy').onclick=function(){$('ver').value=iso(new Date());render()};
 $('ver').onchange=render;
-$('chart').onclick=function(e){var c=e.target.closest('.col');if(c)$('ccap').textContent=c.title};
+$('chart').onclick=function(e){var c=e.target.closest('.col');if(c)setMonth(+c.dataset.m,null)};
+$('selm').onchange=function(){setMonth(+this.value,+$('sely').value)};
+$('sely').onchange=function(){setMonth(+$('selm').value,+this.value)};
 $('list').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;
   var id=+b.dataset.id,x=trips.find(function(t){return t.id===id});if(!x)return;
