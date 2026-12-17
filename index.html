@@ -48,7 +48,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .chart{display:flex;gap:4px;align-items:flex-end}
 .col{flex:1;text-align:center;cursor:pointer}
 .bar{height:110px;display:flex;flex-direction:column-reverse;background:var(--field);border-radius:3px;overflow:hidden}
-.s{display:block}.col small{color:var(--mute);font-size:11px}.col.sel .bar{outline:3px solid var(--ink);outline-offset:1px}.col.sel small{color:var(--ink);font-weight:700}#mpanel{margin-top:14px}details{margin-top:6px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.s{display:block}.col small{color:var(--mute);font-size:11px}.col.sel .bar{outline:3px solid var(--ink);outline-offset:1px}.col.sel small{color:var(--ink);font-weight:700}#mpanel{margin-top:14px}details{margin-top:6px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}.tbl{overflow-x:auto}.hb{display:flex}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--mute)}
 .leg span{display:flex;align-items:center;gap:5px}
 .tr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:8px}
@@ -65,7 +65,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 </head>
 <body>
 <div class="wrap">
-<header><h1>Mis viajes</h1><button class="lnk" id="exp" type="button">Exportar CSV</button></header>
+<header><h1>Mis viajes</h1><div class="hb"><button class="lnk" id="impbtn" type="button" title="Importar un CSV">Importar</button><button class="lnk" id="exp" type="button" title="Exportar a CSV">Exportar</button></div><input id="file" type="file" accept=".csv,text/csv,text/plain" hidden></header>
 
 <section>
   <h2>Apuntar viaje</h2>
@@ -190,6 +190,34 @@ function table(y){
   rows+='</tbody><tfoot><tr><td>Año</td><td>'+n2(T.F)+'</td><td>'+n2(T.C)+'</td><td>'+n2(T.T)+'</td><td>'+n2(T.F+T.C+T.T)+'</td></tr></tfoot></table>';
   $('tbl').innerHTML=rows;
 }
+function parseCsv(txt){
+  if(txt.charCodeAt(0)===65279)txt=txt.slice(1);
+  var rows=[],row=[],f='',q=false,i,c;
+  for(i=0;i<txt.length;i++){c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===';'){row.push(f);f=''}
+    else if(c.charCodeAt(0)===10||c.charCodeAt(0)===13){if(c.charCodeAt(0)===13&&txt.charCodeAt(i+1)===10)i++;row.push(f);f='';rows.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function importCsv(txt){
+  var rows=parseCsv(txt),rev={Facturado:'F',Contado:'C',Tarjeta:'T'},have={},add=0,skip=0,bad=0;
+  trips.forEach(function(x){var k=x.d+'|'+x.t+'|'+x.a.toFixed(2)+'|'+(x.n||'');have[k]=(have[k]||0)+1});
+  rows.forEach(function(r,i){
+    if(r.length===1&&!r[0])return;
+    if(i===0&&r[0]==='Fecha')return;
+    var t=rev[r[1]],a=num(r[2]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0])||!t||!(a>0)){bad++;return}
+    var n=(r[3]||'').trim(),k=r[0]+'|'+t+'|'+a.toFixed(2)+'|'+n;
+    if(have[k]>0){have[k]--;skip++;return}
+    trips.push({id:Date.now()+add,d:r[0],t:t,a:Math.round(a*100)/100,n:n});add++;
+  });
+  if(add&&!save()){load();say('No se pudo guardar en este navegador.');return}
+  render();
+  say('Importados '+add+(add===1?' viaje':' viajes')+(skip?' ('+skip+' ya estaban)':'')+(bad?'; '+bad+' filas no válidas':'')+'.');
+}
 function sync(){document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.t===tipo))})}
 function go(n){var D=parse($('ver').value||iso(new Date()));D.setDate(D.getDate()+n);$('ver').value=iso(D);render()}
 function ask(txt,yes,cb){$('dtxt').textContent=txt;$('dyes').textContent=yes;askCb=cb;$('dlg').hidden=false;$('dno').focus()}
@@ -233,6 +261,8 @@ $('exp').onclick=function(){
   if(dl){Promise.resolve(dl.save({filename:name,data:csv()})).then(function(){say('Archivo guardado: '+name)},function(e){if(!e||e.code!=='declined')say('No se pudo descargar el archivo.')})}
   else{try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();say('Archivo descargado: '+name)}catch(e){say('No se pudo descargar el archivo.')}}
 };
+$('impbtn').onclick=function(){$('file').value='';$('file').click()};
+$('file').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){importCsv(String(rd.result))};rd.onerror=function(){say('No se pudo leer el archivo.')};rd.readAsText(f)};
 try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){dl=d},function(){})}catch(e){}
 
 load();
